@@ -1,0 +1,4 @@
+kind: ExternalTriggerConfiguration
+externalTriggerSource:
+  kind: WorkflowExternalTrigger
+  flowId: REPLACE_ON_CREATE
