@@ -1,0 +1,177 @@
+kind: AdaptiveDialog
+modelDescription: |-
+  Use this topic whenever a student wants to create, submit, open, file, track, retrieve, or check the status of a support ticket.
+
+  This includes requests such as:
+  - I want to make a support ticket.
+  - Create a ticket.
+  - I need to submit an issue.
+  - Check my ticket status.
+  - Track my existing ticket.
+  - I need student support.
+
+  This topic handles both ticket creation and ticket lookup through Dataverse. Route these requests through this topic before providing general advice.
+beginDialog:
+  kind: OnRecognizedIntent
+  id: main
+  intent:
+    triggerQueries:
+      - student support
+      - I need help as a student
+      - student assistance
+      - can I get academic support?
+      - help for students
+      - where can students get help?
+      - student services
+      - support for university students
+      - who do I contact for student issues?
+      - is there tutoring available?
+
+  actions:
+    - kind: Question
+      id: Question_MPrimC
+      variable: Topic.SupportAction
+      prompt:
+        text:
+          - How can I assist you today?
+          - Would you like to create a ticket or check an existing ticket?
+
+      entity:
+        kind: EmbeddedEntity
+        definition:
+          kind: ClosedListEntity
+          optionSetName: SupportActionOptions
+          items:
+            - id: create_ticket
+              displayName: Create a ticket
+
+            - id: check_ticket
+              displayName: Check an existing ticket
+
+    - kind: ConditionGroup
+      id: ConditionGroup_oFVNpf
+      conditions:
+        - id: ConditionItem_rUkJpt
+          condition: =Topic.SupportAction = SupportActionOptions.create_ticket
+          actions:
+            - kind: Question
+              id: Question_yjJ8Ei
+              variable: Topic.StudentEmail
+              prompt: Please enter your student email address.
+              entity: EmailPrebuiltEntity
+
+            - kind: Question
+              id: Question_j8S1JN
+              variable: Topic.IssueDescription
+              prompt: Please describe the issue you are facing.
+              entity: StringPrebuiltEntity
+
+            - kind: InvokeAIBuilderModelAction
+              id: invokeAIBuilderModelAction_MAo8G0
+              input:
+                binding:
+                  Text_20input: =Topic.IssueDescription
+
+              output:
+                binding:
+                  predictionOutput: Topic.TicketClassification
+
+              aIModelId: REPLACE_TICKET_CLASSIFIER
+
+            - kind: InvokeFlowAction
+              id: invokeFlowAction_63B11t
+              input:
+                binding:
+                  text: =Topic.TicketClassification.structuredOutput.title
+                  text_1: =Topic.StudentEmail
+                  text_2: =Topic.IssueDescription
+                  text_3: =Topic.TicketClassification.structuredOutput.category
+                  text_4: =Topic.TicketClassification.structuredOutput.urgency
+                  text_5: =System.User.Id
+
+              output:
+                binding:
+                  ticketid: Topic.TicketID
+
+              flowId: REPLACE_CREATE
+
+            - kind: ConditionGroup
+              id: conditionGroup_jLrKUd
+              conditions:
+                - id: conditionItem_gCirVz
+                  condition: =!IsBlank(Topic.TicketID)
+                  actions:
+                    - kind: SendActivity
+                      id: sendActivity_z7pd0q
+                      activity: |-
+                        Your support ticket has been successfully submitted! **Ticket ID:{Topic.TicketID}**
+                        Please save your ticket ID. You can use it to check your ticket status at any time.
+                        Thank you for contacting Summit University Student Support!
+
+                    - kind: CancelAllDialogs
+                      id: 33ubsy
+
+              elseActions:
+                - kind: SendActivity
+                  id: sendActivity_ZqLepq
+                  activity: Sorry, I couldn't confirm your ticket submission. Please contact student support for assistance.
+
+                - kind: CancelAllDialogs
+                  id: CISLpx
+
+        - id: ConditionItem_EPTERu
+          condition: =Topic.SupportAction = SupportActionOptions.check_ticket
+          actions:
+            - kind: Question
+              id: question_gAqPpA
+              interruptionPolicy:
+                allowInterruption: true
+
+              variable: init:Topic.LookupTicketID
+              prompt: |
+                Please enter your ticket ID to check its current status. For example, TKT-1001.
+              entity: StringPrebuiltEntity
+
+            - kind: InvokeFlowAction
+              id: invokeFlowAction_yHVmDV
+              input:
+                binding:
+                  text: =Topic.LookupTicketID
+                  text_1: =System.User.Id
+
+              output:
+                binding:
+                  ticketfound: Topic.TicketFound
+                  ticketstatus: Topic.TicketStatus
+
+              flowId: REPLACE_LOOKUP
+
+            - kind: ConditionGroup
+              id: conditionGroup_Ajyiow
+              conditions:
+                - id: conditionItem_MJSWcA
+                  condition: =Topic.TicketFound = true
+                  actions:
+                    - kind: SendActivity
+                      id: sendActivity_0S5cXQ
+                      activity: |-
+                        **Your support ticket was found!**
+                        **Ticket ID:** {Topic.LookupTicketID}
+                        **Current Status: {Topic.TicketStatus}**
+                        Thank you for contacting Summit University Student Support!
+
+                    - kind: CancelAllDialogs
+                      id: j3PROr
+
+              elseActions:
+                - kind: SendActivity
+                  id: sendActivity_zAFNu4
+                  activity: |-
+                    Sorry, I couldn't find a support ticket associated with your account using that ticket ID.
+                    Please double-check your ticket ID and try again.
+
+                - kind: CancelAllDialogs
+                  id: H5pBUV
+
+inputType: {}
+outputType: {}
