@@ -1,0 +1,115 @@
+{
+  "triggers": {
+    "manual": {
+      "type": "Request",
+      "kind": "Skills",
+      "inputs": {
+        "schema": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "description": "AI-generated ticket title",
+              "title": "TicketTitle",
+              "type": "string",
+              "x-ms-content-hint": "TEXT",
+              "x-ms-dynamically-added": true
+            },
+            "text_1": {
+              "description": "Student's email address",
+              "title": "StudentEmail",
+              "type": "string",
+              "x-ms-content-hint": "TEXT",
+              "x-ms-dynamically-added": true
+            },
+            "text_2": {
+              "description": "Issue reported by the student",
+              "title": "IssueDescription",
+              "type": "string",
+              "x-ms-content-hint": "TEXT",
+              "x-ms-dynamically-added": true
+            },
+            "text_3": {
+              "description": "AI-classified issue category",
+              "title": "Category",
+              "type": "string",
+              "x-ms-content-hint": "TEXT",
+              "x-ms-dynamically-added": true
+            },
+            "text_4": {
+              "description": "AI-classified urgency level",
+              "title": "Urgency",
+              "type": "string",
+              "x-ms-content-hint": "TEXT",
+              "x-ms-dynamically-added": true
+            },
+            "text_5": {
+              "description": "Authenticated Microsoft user ID",
+              "title": "StudentUserID",
+              "type": "string",
+              "x-ms-content-hint": "TEXT",
+              "x-ms-dynamically-added": true
+            }
+          },
+          "required": [
+            "text",
+            "text_1",
+            "text_2",
+            "text_3",
+            "text_4",
+            "text_5"
+          ]
+        }
+      }
+    }
+  },
+  "actions": {
+    "Respond_to_the_agent": {
+      "type": "Response",
+      "kind": "Skills",
+      "inputs": {
+        "schema": {
+          "type": "object",
+          "properties": {
+            "ticketid": {
+              "title": "TicketID",
+              "description": "",
+              "type": "string",
+              "x-ms-content-hint": "TEXT",
+              "x-ms-dynamically-added": true
+            }
+          },
+          "additionalProperties": {}
+        },
+        "statusCode": 200,
+        "body": {
+          "ticketid": "@{outputs('Add_a_new_row')?['body/cr09c_ticketid']}"
+        }
+      },
+      "runAfter": {
+        "Add_a_new_row": [
+          "Succeeded"
+        ]
+      }
+    },
+    "Add_a_new_row": {
+      "type": "OpenApiConnection",
+      "inputs": {
+        "parameters": {
+          "entityName": "cr09c_table1s",
+          "item/cr09c_category": "@json('{\"Technical\":342670000,\"Financial\":342670001,\"Academic\":342670002,\"Other\":342670003,\"Campus Services\":342670004}')[trim(triggerBody()?['text_3'])]\n",
+          "item/cr09c_issuedescription": "@triggerBody()?['text_2']",
+          "item/cr09c_studentemail": "@triggerBody()?['text_1']",
+          "item/cr09c_studentuserid": "@triggerBody()?['text_5']",
+          "item/cr09c_newcolumn": "@triggerBody()?['text']",
+          "item/cr09c_urgency": "@json('{\"High\":342670000,\"Medium\":342670001,\"Low\":342670002}')[trim(triggerBody()?['text_4'])]"
+        },
+        "host": {
+          "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+          "operationId": "CreateRecord",
+          "connectionName": "shared_commondataserviceforapps-1"
+        }
+      },
+      "runAfter": {}
+    }
+  }
+}
