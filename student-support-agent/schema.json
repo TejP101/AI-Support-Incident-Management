@@ -1,0 +1,68 @@
+{
+  "table": "cr09c_table1",
+  "display": "Summit Student Support Tickets",
+  "columns": {
+    "cr09c_category": {
+      "type": "picklist",
+      "AppDefaultValue": "342670000",
+      "RequiredLevel": "none",
+      "choices": {
+        "Technical": 342670000,
+        "Financial": 342670001,
+        "Academic": 342670002,
+        "Other": 342670003,
+        "Campus Services": 342670004
+      }
+    },
+    "cr09c_issuedescription": {
+      "type": "nvarchar",
+      "MaxLength": "4000",
+      "RequiredLevel": "none"
+    },
+    "cr09c_newcolumn": {
+      "type": "nvarchar",
+      "MaxLength": "850",
+      "RequiredLevel": "none"
+    },
+    "cr09c_studentemail": {
+      "type": "nvarchar",
+      "MaxLength": "4000",
+      "RequiredLevel": "none"
+    },
+    "cr09c_studentuserid": {
+      "type": "nvarchar",
+      "MaxLength": "255",
+      "RequiredLevel": "none"
+    },
+    "cr09c_table1id": {
+      "type": "primarykey",
+      "RequiredLevel": "systemrequired"
+    },
+    "cr09c_ticketid": {
+      "type": "nvarchar",
+      "MaxLength": "4000",
+      "AutoNumberFormat": "TKT-{SEQNUM:4}",
+      "RequiredLevel": "none"
+    },
+    "cr09c_ticketstatus": {
+      "type": "picklist",
+      "AppDefaultValue": "342670000",
+      "RequiredLevel": "none",
+      "choices": {
+        "Open": 342670000,
+        "In Progress": 342670001,
+        "Closed": 342670002
+      }
+    },
+    "cr09c_urgency": {
+      "type": "picklist",
+      "AppDefaultValue": "342670001",
+      "RequiredLevel": "none",
+      "choices": {
+        "High": 342670000,
+        "Medium": 342670001,
+        "Low": 342670002
+      }
+    }
+  }
+}
