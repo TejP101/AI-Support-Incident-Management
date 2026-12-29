@@ -1,0 +1,37 @@
+kind: TaskDialog
+inputs:
+  - kind: ManualTaskInput
+    propertyName: organization
+    value: REPLACE_DATAVERSE_URL
+
+  - kind: ManualTaskInput
+    propertyName: entityName
+    value: cr09c_itincidentses
+
+  - kind: AutomaticTaskInput
+    propertyName: recordId
+    description: |
+      Use the unique Dataverse record GUID from the triggering incident's metadata. Never generate a new GUID or use an ID mentioned in the incident description.
+
+  - kind: AutomaticTaskInput
+    propertyName: item.'cr09c_category'
+    description: "Classify the incident into exactly one category: Network, Hardware, Software, or Cybersecurity."
+
+  - kind: AutomaticTaskInput
+    propertyName: item.'cr09c_severity'
+    description: Assign High, Medium, or Low severity according to the agent's instructions.
+
+  - kind: AutomaticTaskInput
+    propertyName: item.'cr09c_recommendedresolution1'
+    description: Generate a concise, actionable IT resolution in one sentence. The response must contain fewer than 100 characters. Return plain text only.
+
+  - kind: AutomaticTaskInput
+    propertyName: item.'cr09c_escalationrequired'
+    description: Determine whether the incident requires human intervention based on its severity. Return Yes (true) for High severity and No (false) for Medium or Low severity.
+
+  - kind: AutomaticTaskInput
+    propertyName: item.'cr09c_incidentstatus'
+    description: Assign Escalated if the incident severity is High. Assign Reviewed if the severity is Medium or Low. Never assign New after processing an incident.
+
+modelDisplayName: Update a row in selected environment
+modelDescription: Update a row in a table in a Power Platform environment.
