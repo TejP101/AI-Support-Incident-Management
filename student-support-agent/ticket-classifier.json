@@ -1,0 +1,14 @@
+[
+  {
+    "type": "literal",
+    "text": "- Accept the student's issue description as an input.\n- Generate a short ticket title.\n- Determine the appropriate category.\n- Determine the urgency using your previously defined criteria.\n- Return all three values in JSON format. \n- Have three urgency categories:\n  - High: Prevents the student from completing an essential task.\n  - Medium: Involves an approaching deadline.\n  - Low: Has a temporary workaround.\n  Prioritize High, Medium, and Low in that order.\n- Categorize the issues into 5 categories:\n  - Academic: Course registration, grades, advising.\n  - Financial: Tuition, financial aid, payment issues.\n  - Technical: Canvas access, Wi-Fi, student portal.\n  - Campus Services: Parking, housing, student IDs.\n  - Other: Issues that don't fit into the other categories.\n"
+  },
+  {
+    "type": "inputVariable",
+    "id": "Text_20input"
+  },
+  {
+    "type": "literal",
+    "text": " "
+  }
+]
