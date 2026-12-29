@@ -1,0 +1,65 @@
+{
+  "table": "cr09c_itincidents",
+  "display": "IT Incidents",
+  "columns": {
+    "cr09c_category": {
+      "type": "picklist",
+      "AppDefaultValue": "342670000",
+      "RequiredLevel": "none",
+      "choices": {
+        "Network": 342670000,
+        "hardware": 342670001,
+        "software": 342670002,
+        "cybersecurity": 342670003
+      }
+    },
+    "cr09c_escalationrequired": {
+      "type": "bit",
+      "AppDefaultValue": "0",
+      "RequiredLevel": "none",
+      "choices": {
+        "True": 1,
+        "False": 0
+      }
+    },
+    "cr09c_incidentdescription": {
+      "type": "nvarchar",
+      "MaxLength": "4000",
+      "RequiredLevel": "none"
+    },
+    "cr09c_incidentstatus": {
+      "type": "picklist",
+      "AppDefaultValue": "342670000",
+      "RequiredLevel": "none",
+      "choices": {
+        "New": 342670000,
+        "Reviewed": 342670001,
+        "Escalated": 342670002
+      }
+    },
+    "cr09c_itincidentsid": {
+      "type": "primarykey",
+      "RequiredLevel": "systemrequired"
+    },
+    "cr09c_newcolumn": {
+      "type": "nvarchar",
+      "MaxLength": "850",
+      "RequiredLevel": "none"
+    },
+    "cr09c_recommendedresolution1": {
+      "type": "nvarchar",
+      "MaxLength": "4000",
+      "RequiredLevel": "none"
+    },
+    "cr09c_severity": {
+      "type": "picklist",
+      "AppDefaultValue": "342670001",
+      "RequiredLevel": "none",
+      "choices": {
+        "High": 342670000,
+        "Medium": 342670001,
+        "Low": 342670002
+      }
+    }
+  }
+}
