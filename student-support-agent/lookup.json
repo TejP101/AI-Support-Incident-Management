@@ -1,0 +1,88 @@
+{
+  "triggers": {
+    "manual": {
+      "type": "Request",
+      "kind": "Skills",
+      "inputs": {
+        "schema": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "description": "Ticket ID provided by the student",
+              "title": "TicketID",
+              "type": "string",
+              "x-ms-content-hint": "TEXT",
+              "x-ms-dynamically-added": true
+            },
+            "text_1": {
+              "description": "Authenticated Microsoft user ID",
+              "title": "StudentUserID",
+              "type": "string",
+              "x-ms-content-hint": "TEXT",
+              "x-ms-dynamically-added": true
+            }
+          },
+          "required": [
+            "text",
+            "text_1"
+          ]
+        }
+      }
+    }
+  },
+  "actions": {
+    "Respond_to_the_agent": {
+      "type": "Response",
+      "kind": "Skills",
+      "inputs": {
+        "schema": {
+          "type": "object",
+          "properties": {
+            "ticketfound": {
+              "title": "TicketFound",
+              "description": "",
+              "type": "boolean",
+              "x-ms-content-hint": "BOOLEAN",
+              "x-ms-dynamically-added": true
+            },
+            "ticketstatus": {
+              "title": "TicketStatus",
+              "description": "",
+              "type": "string",
+              "x-ms-content-hint": "TEXT",
+              "x-ms-dynamically-added": true
+            }
+          },
+          "additionalProperties": {}
+        },
+        "statusCode": 200,
+        "body": {
+          "ticketfound": "@not(empty(body('List_rows')?['value']))",
+          "ticketstatus": "@{if(\n  empty(body('List_rows')?['value']),\n  'Not Found',\n  coalesce(\n    first(body('List_rows')?['value'])?['cr09c_ticketstatus@OData.Community.Display.V1.FormattedValue'],\n    'Status unavailable'\n  )\n)}"
+        }
+      },
+      "runAfter": {
+        "List_rows": [
+          "SUCCEEDED"
+        ]
+      }
+    },
+    "List_rows": {
+      "type": "OpenApiConnection",
+      "inputs": {
+        "parameters": {
+          "entityName": "cr09c_table1s",
+          "$select": "cr09c_ticketid,cr09c_ticketstatus",
+          "$filter": "@if(\n  or(\n    empty(trim(coalesce(triggerBody()?['text'], ''))),\n    empty(trim(coalesce(triggerBody()?['text_1'], '')))\n  ),\n  'cr09c_ticketid eq null and cr09c_ticketid ne null',\n  concat(\n    'cr09c_ticketid eq ''',\n    replace(toUpper(trim(triggerBody()?['text'])), '''', ''''''),\n    ''' and cr09c_studentuserid eq ''',\n    replace(trim(triggerBody()?['text_1']), '''', ''''''),\n    ''''\n  )\n)",
+          "$top": 1
+        },
+        "host": {
+          "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+          "operationId": "ListRecords",
+          "connectionName": "shared_commondataserviceforapps"
+        }
+      },
+      "runAfter": {}
+    }
+  }
+}
